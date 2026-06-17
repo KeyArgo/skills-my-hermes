@@ -1,22 +1,14 @@
 ---
 name: deepthink
-description: >-
-  Structured planning methodology for complex projects: user-clarification
-  interview, parallel multi-agent exploration, design-lens comparison, skeptic
-  review, quality scoring, retrospective, and bridge to Kanban/execution
-  dispatch. Use when /plan is too simple. Consolidates deep-plan + ultraplan.
+description: "Use when a task is too complex or open-ended for a single-pass /plan: architecture or approach is uncertain, crosses multiple domains, is high-stakes or long-lived, needs multi-worker dispatch, or the goal/constraints are fuzzy and need discovery. Triggers: user says 'deepthink', 'deep think', 'deep think this', or wants a thorough structured planning process beyond /plan's scope."
 version: 0.1.0
 author: KeyArgo
-trigger:
-  - user says "deepthink" or "deep think" or "deep think this"
-  - user needs a thorough plan and /plan isn't enough
-  - user wants a structured planning process
-tags:
-  - planning
-  - deepthink
-  - structured
-  - methodology
-  - complex-projects
+license: MIT
+platforms: [linux, macos]
+metadata:
+  hermes:
+    tags: [planning, deepthink, structured, methodology, complex-projects]
+    related_skills: [plan, pulse, shape, multi-model-review]
 ---
 
 # Deepthink — Structured Planning Methodology
@@ -32,7 +24,7 @@ Planning tasks come in 4 shapes, lightest to heaviest. Pick the lightest pattern
 | Pattern | When to use | Output | Huddle role |
 |---|---|---|---|
 | `/plan` | Closed spec, clear approach, known files | `.hermes/plans/plan.md` | Optional (Step 7) |
-| `/pulse` (this skill's inline LITE path) | Open design, small decision (1-2 turns) | Inline in chat | None |
+| `/pulse` | Open design, small decision (1-2 turns) | Inline in chat | None |
 | `/shape` | Open design, multi-step, single plan file | `.hermes/plans/plan.md` | Required — the point |
 | `/deepthink` (full, this skill) | Open design, multi-domain, multi-worker, fuzzy goal, >1 day | `.deepthink/` 5-file packet | Required — skeptic phase |
 
@@ -48,7 +40,7 @@ Planning tasks come in 4 shapes, lightest to heaviest. Pick the lightest pattern
    - YES → `/deepthink` (full)
    - NO → `/shape`
 
-**If a user explicitly invokes "deepthink" but the task fits `/plan` scope, surface the choice in one sentence before proceeding:** "You asked for deepthink; this task is borderline /plan. I'll run the shape pattern and skip the ceremony that doesn't fit. Speak up if you want the full 8-phase." This respects the explicit ask while still exercising judgment on the parts that don't fit.
+**If a user explicitly invokes "deepthink" but the task fits `/plan` scope, surface the choice before proceeding** — see "Trigger discipline" in Pitfalls below for the exact wording and rationale.
 
 ## When to Use
 
@@ -61,31 +53,13 @@ Planning tasks come in 4 shapes, lightest to heaviest. Pick the lightest pattern
 | Goal is clear | Goal is fuzzy, needs clarifying |
 | Constraints are known | Constraints need discovery |
 
-**If the user invokes "deepthink" but the task clearly fits the /plan column on 4+ of 6 axes** (well-understood, single domain, low-stakes/solo, clear goal, known constraints, ≤1 day of focused work), do not silently run the full 8-phase process. Surface the choice in one sentence before proceeding. Example: "You asked for deepthink; this task is borderline /plan (cite which axes flip). I'll run the lighter pattern (`/plan` + `multi-model-review` huddle for design brainstorming) and skip the ceremony that doesn't fit. Speak up if you want the full 8-phase." This respects the explicit ask while exercising judgment on the parts that don't fit. If the user does not push back, proceed with the lighter pattern; if they do, run the full deepthink.
+**If the user invokes "deepthink" but the task clearly fits the /plan column on 4+ of 6 axes**, do not silently run the full 9-phase process — see "Trigger discipline" in Pitfalls below.
 
 ---
 
-The full 8-phase deepthink produces a ~30KB packet and 3 parallel workers, which is overkill for a 1-2 turn question. Use `/pulse` (the inline LITE path inside this skill) when:
+The full 9-phase deepthink produces a ~30KB packet and 3 parallel workers, which is overkill for a 1-2 turn question. `/pulse` is the standalone sibling skill for that case — see its SKILL.md for the protocol. If a `/pulse` answer reveals the task is bigger than expected, escalate to the full 9-phase deepthink in a follow-up turn.
 
-- The user said "deepthink this" for a small decision (e.g., "deepthink this naming question", "deepthink this approach")
-- The task fits in a single domain (no need for parallel exploration)
-- The user wants the structured reasoning, not the full packet
-- The session is short on context (full packet would crowd out the answer)
-- The decision is reversible and low-stakes (rename, refactor, pick a library)
-
-/pulse workflow (≈ 5 minutes, not 30):
-
-```
-Phase 0:      CLARIFY — quick clarifying question (or skip if obvious)
-Phase 2-PULSE: single inline analysis (no worker dispatch)
-Phase 3-PULSE: 2 competing options (not 3 lenses)
-Phase 4-PULSE: synthesis paragraph + recommended path
-Phase 8-PULSE: 1-line retro, no .deepthink/ artifact
-```
-
-If the /pulse answer reveals the task is bigger than expected, escalate to the full 8-phase deepthink in a follow-up turn. /pulse is a fast path, not a stripped-down full path — it skips the ceremony, not the rigor.
-
-**For multi-step design tasks that need a plan file deliverable (but not the full 8-phase), see the sibling `/shape` skill.** /pulse is inline analysis with no plan file; /shape is the multi-step sibling that produces a plan file via /plan + multi-model-review huddle composition.
+**For multi-step design tasks that need a plan file deliverable (but not the full 9-phase), see the sibling `/shape` skill.** `/pulse` is inline analysis with no plan file; `/shape` is the multi-step sibling that produces a plan file via `/plan` + `multi-model-review` huddle composition.
 
 ## Core Workflow
 
@@ -215,6 +189,8 @@ Score:
 - **YELLOW** (3-5 issues) → Fix then proceed
 - **RED** (6+ or fundamental flaw) → Return to Synthesis
 
+This GREEN/YELLOW/RED score is the gate: it decides whether Phase 6 starts now, after fixes, or not at all. The separate 7-dimension Quality Scorecard below is a different measurement — it doesn't gate progression, it's the quality report you hand the user once the gate has passed.
+
 ---
 
 ### Phase 6: Dispatch to Execution
@@ -272,7 +248,6 @@ When the user wants "set and forget, automatic, every event" capture (transcript
 When the user says "transcripts" or "always save the session," clarify: parent (the chat with the agent) or child (the workers the agent spawns). Different capture mechanisms. The parent often has NO native capture; the child usually does. Don't conflate them. Reference: `productivity/transcript-archive` SKILL.md "Parent vs child session distinction" section.
 
 ### Workers' output can flood the parent
-### Workers' output can flood the parent
 If the parallel exploration produces 50KB+ per worker, the parent's context will be dominated by 3 worker summaries. Mitigation: cap worker output to <20KB each in the task spec, OR post-process the outputs to a file and have the parent reference the file rather than inline the summary.
 
 ### Skeptic pass finds real issues
@@ -282,11 +257,19 @@ The 5-checklist skeptic pass (Spec / Plan / Tasks / Acceptance / Holistic) is no
 If the user explicitly invokes "deepthink" (e.g. "use deepthink on this", "deepthink this for me", "look at X with deepthink"), follow the recipe or surface the choice — never silently shortcut to `/shape` or `/plan`. The user picked the named skill for a reason.
 
 **Two options when invoked by name:**
-1. Run the full 8-phase deepthink (default)
-2. Run the lighter `/shape` pattern (only if the task fits `/plan` scope on 4+ of 6 axes) — but ONLY after saying one sentence that names the choice: "You asked for deepthink; this task is borderline /plan. I'll run /shape and skip the ceremony that doesn't fit. Speak up if you want the full 8-phase."
+1. Run the full 9-phase deepthink (default)
+2. Run the lighter `/shape` pattern (only if the task fits `/plan` scope on 4+ of 6 axes) — but ONLY after saying one sentence that names the choice: "You asked for deepthink; this task is borderline /plan. I'll run /shape and skip the ceremony that doesn't fit. Speak up if you want the full 9-phase."
 
 The existing `/pulse` LITE paragraph and `/shape` sibling pointer above already state this rule. This pitfall exists because the rule fires in real sessions and gets bypassed. In one observed run, the agent silently ran `/plan` + a multi-model-review huddle for a task that fit `/plan` scope on 5/6 axes because the design was open. The user caught it: "did you use my authored deepthink skill for this?" The fix: **surface, don't shortcut.** If unsure, ask one sentence via `clarify` before proceeding. The skill is invoked by name → respect the invocation → either follow the recipe or name the alternative in plain chat.
-The 5-checklist skeptic pass (Spec / Plan / Tasks / Acceptance / Holistic) is not ceremony. In one observed run, it found 2 minor gaps (AC-17 missing, v1 receipt engram_id placeholder) that would have shipped as bugs. Always run it. Always apply the patches.
+
+### User preference: when there's a design disagreement, prefer safer over cleverer
+When a huddle surfaces a real disagreement between seats, the user has a consistent preference: **pick the safer, more reversible option over the cleverer, more efficient one.** Concrete pattern observed: one seat said "alert + sidecar, no auto-trim" (safer, human-judgment-preserving); another said "auto-trim from top" (cleverer, less data loss risk if you trust the heuristic). The user explicitly chose the safer path. When you see this kind of split, lean toward the option that:
+- Preserves information (no auto-deletion, no auto-trim)
+- Surfaces the decision to a human (alerts, logs, sidecars) rather than automating it
+- Is reversible (can be undone)
+- Fails visibly (exits non-zero, logs the failure) rather than silently
+
+This is a standing user preference, not a one-time choice. The cleverer option might be right in some cases (e.g., when the user explicitly wants efficiency over safety), but the default is safer.
 
 ---
 
@@ -356,6 +339,20 @@ Match the project, not the skill default. The plan's value comes from being a us
 
 These emerged from actually running deepthink, not from the spec. Patch the skill with new ones as you find them. The "every 5th retrospective" rule in Phase 8 is the natural cleanup point.
 
+### Multi-line bash in chat output gets mangled — write to a file instead (added 2026-06-11)
+
+When the deepthink (or any skill) produces multi-line bash for the user to copy-paste into a terminal, Hermes chat output mangles it: lines get prefixes (`> `, indentation, etc.), quotes get escaped, heredocs lose their EOF sentinels. The user pushed back: "hermes adds lines in front of every line which makes easy pastes impossible."
+
+**Fix:** when producing multi-line bash the user needs to run:
+1. Write the script to `~/temp/<descriptive-name>.sh` (the user's scratch dir; survives reboots, easy to find)
+2. Make it executable (`chmod +x`)
+3. Reply with the path and a 1-line "preview" of what it'll do (so the user can sanity-check before running)
+4. Never paste multi-line bash inline in chat for the user to copy
+
+**Quick test:** if the bash output spans more than ~3 lines OR contains heredocs / nested quotes / backticks, write to a file. The user runs `bash <scratch-dir>/<name>.sh` directly.
+
+**Works in this profile** because the user has `~/temp/` set up as their scratch convention. Other users with different conventions: substitute their preferred scratch path.
+
 ### Subagent model selection — pin the model you actually want
 
 `delegate_task` subagents inherit the parent's active model by default. If the user has a free-model preference (e.g. OpenCode free tier), the workers will burn the wrong model. To pin workers to a specific model, pass `acp_command` and `acp_args`:
@@ -404,11 +401,11 @@ Both `tr -d '\n'` and the `${VAR:-0}` default are needed — the first strips th
 
 ### Safety filter blocks `cd` into `~/.hermes/...` paths
 
-`cd /home/argo/.hermes/profiles/<profile>/skills/<x>` triggers a write-protection filter. The shell will refuse the next command. Two unblock strategies:
+`cd ~/.hermes/profiles/<profile>/skills/<x>` triggers a write-protection filter. The shell will refuse the next command. Two unblock strategies:
 
 1. Use absolute paths instead of `cd`:
    ```bash
-   python3 /home/argo/.hermes/profiles/think/skills/<x>/scripts/foo.py
+   python3 ~/.hermes/profiles/<profile>/skills/<x>/scripts/foo.py
    ```
    This works from any cwd. The script doesn't need a `cd` first.
 
@@ -419,6 +416,7 @@ Don't retry blocked commands — surface the specific command (or segment) that 
 ### Markdown `**bold**` in heredocs renders as `***` literally
 
 When writing bash patterns inside a markdown heredoc or string, `**` (markdown bold) can render as `***` literally, which is invalid bash. Either escape it (`\*\**`) or use single-asterisk emphasis. The grep pattern in a `$(...)` block is the most common site for this bug.
+
 ### Skeptic pass should run before build, not after
 A 5-checklist skeptic pass with 2 minor patches took 5 minutes. The
 same issues caught at the implementation stage took 30+ minutes to
@@ -468,6 +466,9 @@ The reverse also happens: the user redirects to a direction the huddle offered b
 
 ## Changelog
 
-- 2026-06-11 — **v3.0.0: Created. Consolidates deep-plan (v2.1.0) and ultraplan (v2.0.0) into one skill named deepthink. Archives both predecessors.**
-- 2026-06-09 — v3.0.1: Added "Pitfalls & Meta-Lessons" section from first real run. Captured 8 lessons: subagent model selection, lens collapse, OD closing step, synthesis bottleneck, bash `grep -c` arithmetic, safety filter `cd` blocking, markdown `**` in heredocs, skeptic-pass timing.
-- 2026-06-09 — **v3.0.1: Added "Operational Notes" section with two reusable patterns: (1) Pre-Finalize Mechanical Cross-Check — v(N) plans carry stale line numbers and file sizes forward; grep/du every cited value before declaring ready. (2) Project-Convention Override — match the project's existing plan directory, naming convention, and file structure rather than the default 5-file `.deepthink/` packet. Also added a "Mechanical cross-check" item to the Phase 5 Skeptic checklist.**
+- 2026-06-16 (pass 2, huddle-reviewed) — Reconciled the Phase 5 GREEN/YELLOW/RED gate against the separate 7-dimension Quality Scorecard (one gates progression, one is the post-gate quality report — now stated explicitly), collapsed the "explicit deepthink invocation" paragraph from 3 duplicate copies down to 1 (Trigger Discipline pitfall) with cross-references elsewhere, and removed personal-setup leaks (literal `/home/argo/...` paths genericized to `~/...`, a specific huddle seat-name example genericized).
+- 2026-06-16 (pass 1) — Aligned frontmatter with the other 3 planning skills (`metadata.hermes.tags`/`related_skills` instead of flat `tags`/`trigger`), fixed inconsistent phase-count references (9 phases, not 8) and the misattribution describing `/pulse` as living inside this skill, dropped a duplicated heading and a duplicated paragraph, and stopped stamping changelog entries with an internal "v3.0.x" label that never matched the frontmatter's `version: 0.1.0` — dates are the changelog's version now; the `version:` field bumps once at release per the Version Discipline pitfall above.
+- 2026-06-11 — Added "Multi-line bash in chat output gets mangled — write to a file instead" pitfall. Captures a 2026-06-11 user correction ("hermes adds lines in front of every line which makes easy pastes impossible"). The fix: write multi-line bash to `~/temp/<name>.sh`, give the user the path. Inline pasting only works for ≤3 line commands.
+- 2026-06-09 — Added "Pitfalls & Meta-Lessons" section from first real run. Captured 8 lessons: subagent model selection, lens collapse, OD closing step, synthesis bottleneck, bash `grep -c` arithmetic, safety filter `cd` blocking, markdown `**` in heredocs, skeptic-pass timing.
+- 2026-06-09 — Added "Operational Notes" section with two reusable patterns: (1) Pre-Finalize Mechanical Cross-Check — v(N) plans carry stale line numbers and file sizes forward; grep/du every cited value before declaring ready. (2) Project-Convention Override — match the project's existing plan directory, naming convention, and file structure rather than the default 5-file `.deepthink/` packet. Also added a "Mechanical cross-check" item to the Phase 5 Skeptic checklist.
+- 2026-06-09 — Created. Consolidates deep-plan (v2.1.0) and ultraplan (v2.0.0) into one skill named deepthink. Archives both predecessors.

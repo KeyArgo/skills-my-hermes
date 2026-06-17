@@ -1,6 +1,6 @@
 ---
 name: plan
-description: "Plan mode: write an actionable markdown plan to .hermes/plans/, no execution. Bite-sized tasks, exact paths, complete code."
+description: "Use when the user wants an implementation plan instead of execution: a closed-spec task with a clear approach and known files. Triggers: 'plan this', 'write a plan', 'how should we build this', 'create an implementation plan', or invoking /plan directly."
 version: 2.0.0
 author: Hermes Agent (writing-craft adapted from obra/superpowers)
 license: MIT
@@ -22,7 +22,7 @@ Planning tasks come in 4 shapes on a lightness scale. This skill (`/plan`) is th
 | Pattern | When to use | Output | Huddle role |
 |---|---|---|---|
 | `/plan` (this) | Closed spec, clear approach, known files | `.hermes/plans/plan.md` | Optional (Step 7) |
-| `/pulse` (inline in /deepthink) | Open design, small decision (1-2 turns) | Inline in chat | None |
+| `/pulse` | Open design, small decision (1-2 turns) | Inline in chat | None |
 | `/shape` | Open design, multi-step, single plan file | `.hermes/plans/plan.md` | Required — the point |
 | `/deepthink` (full) | Open design, multi-domain, multi-worker, fuzzy goal, >1 day | `.deepthink/` 5-file packet | Required — skeptic phase |
 
@@ -38,7 +38,7 @@ Planning tasks come in 4 shapes on a lightness scale. This skill (`/plan`) is th
    - YES → `/deepthink` (full)
    - NO → `/shape`
 
-**If a user explicitly invokes "deepthink" but the task fits `/plan` scope, surface the choice in one sentence before proceeding:** "You asked for deepthink; this task is borderline /plan. I'll run the shape pattern and skip the ceremony that doesn't fit. Speak up if you want the full 8-phase." This respects the explicit ask while still exercising judgment on the parts that don't fit.
+**If a user explicitly invokes "deepthink" but the task fits `/plan` scope, surface the choice in one sentence before proceeding:** "You asked for deepthink; this task is borderline /plan. I'll run the shape pattern and skip the ceremony that doesn't fit. Speak up if you want the full 9-phase." This respects the explicit ask while still exercising judgment on the parts that don't fit.
 
 ## Core behavior
 
@@ -395,9 +395,9 @@ Naming convention:
 
 ```
 .hermes/plans/
-  2026-06-08_234500-talio-next-version.md    # v1, 834 lines
-  2026-06-09_121500-talio-v2.md              # v2, 1016 lines
-  2026-06-09_125000-talio-v3.md              # v3, 1370 lines
+  2026-06-08_234500-feature-next-version.md    # v1, 834 lines
+  2026-06-09_121500-feature-v2.md              # v2, 1016 lines
+  2026-06-09_125000-feature-v3.md              # v3, 1370 lines
 ```
 
 When asked "apply as v3 or patch in place?", **prefer v3 (new file)** unless the user explicitly asks for a patch. v3 keeps the iteration trail; patch loses it. Only patch in place when the user wants a small targeted edit to a specific section (e.g. "just add a verification step to Task 4").
@@ -429,12 +429,14 @@ Execute the plan in this same session using your existing tools (`patch`, `write
 
 ```bash
 git push origin main
-gh workflow run "Trigger Cloudflare Rebuild" --repo orgname/reponame
+gh workflow run "<your-deploy-workflow-name>" --repo <org>/<repo>
 # Wait for workflow to complete
-sleep 60 && gh run view <run-id> --repo orgname/reponame --json status,conclusion
+sleep 60 && gh run view <run-id> --repo <org>/<repo> --json status,conclusion
 # Verify live site
 curl -s https://<project>.pages.dev/ | grep -c "<expected-element>"
 ```
+
+Replace `<your-deploy-workflow-name>` with the actual CI/CD trigger for the project — this example assumes Cloudflare Pages but the pattern generalizes to any push-triggered deploy.
 
 ### When to Dispatch to a Subagent Instead
 
@@ -470,4 +472,4 @@ Frequent commits
 
 ## References
 
-- `references/research-design-plan-structure.md` — for **"figure out what to build"** tasks (research/design/architect) rather than "build this exact thing." The 7-section structure (Goal → Reusable → New → Architecture → Phased → Decisions → Anti-patterns → Appendices) with worked example at `/home/argo/Vaults/ai-context/scammer-detection-plan-2026-06-11.md`. Use when the user asks for a plan on a NEW project, a pivot, or an investigation — not for feature implementation.
+- `references/research-design-plan-structure.md` — for **"figure out what to build"** tasks (research/design/architect) rather than "build this exact thing." The 7-section structure (Goal → Reusable → New → Architecture → Phased → Decisions → Anti-patterns → Appendices). Use when the user asks for a plan on a NEW project, a pivot, or an investigation — not for feature implementation.
